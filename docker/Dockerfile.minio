@@ -1,0 +1,17 @@
+FROM alpine:3.19
+
+RUN apk add --no-cache curl libc6-compat ca-certificates
+
+# Download official MinIO binary
+RUN curl -fsSL -o /usr/bin/minio https://dl.min.io/server/minio/release/linux-amd64/minio && \
+    chmod +x /usr/bin/minio
+
+# Download official MinIO mc client
+RUN curl -fsSL -o /usr/bin/mc https://dl.min.io/client/mc/release/linux-amd64/mc && \
+    chmod +x /usr/bin/mc
+
+EXPOSE 9000 9001
+VOLUME ["/data"]
+
+ENTRYPOINT ["/usr/bin/minio"]
+CMD ["server", "/data", "--console-address", ":9001"]

@@ -1,5 +1,4 @@
 import os
-import pytest
 from airflow.models import DagBag
 
 def test_dag_loaded_without_errors():

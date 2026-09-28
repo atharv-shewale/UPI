@@ -1,6 +1,4 @@
-import json
 import os
-import sys
 import time
 from datetime import datetime, timezone
 import duckdb
@@ -57,7 +55,7 @@ def run_benchmark():
 
     # Warmup and measurement
     t0 = time.perf_counter()
-    res_pruned = con.execute(query_pruned).fetchall()
+    con.execute(query_pruned).fetchall()
     t1 = time.perf_counter()
     time_pruned_ms = (t1 - t0) * 1000.0
 
@@ -65,7 +63,7 @@ def run_benchmark():
 
     # Explain Analyze for pruned query
     explain_pruned = con.execute(f"EXPLAIN ANALYZE {query_pruned}").fetchall()
-    explain_pruned_str = "\n".join([str(row) for row in explain_pruned])
+    explain_pruned_str = "\n".join([str(row[1]) if len(row) > 1 else str(row[0]) for row in explain_pruned])
 
     # 3. Benchmark Query B: Full Table Scan (No partition filter)
     query_full = """
@@ -78,12 +76,12 @@ def run_benchmark():
     """
 
     t2 = time.perf_counter()
-    res_full = con.execute(query_full).fetchall()
+    con.execute(query_full).fetchall()
     t3 = time.perf_counter()
     time_full_ms = (t3 - t2) * 1000.0
 
     explain_full = con.execute(f"EXPLAIN ANALYZE {query_full}").fetchall()
-    explain_full_str = "\n".join([str(row) for row in explain_full])
+    explain_full_str = "\n".join([str(row[1]) if len(row) > 1 else str(row[0]) for row in explain_full])
 
     # Calculations
     pct_less_scanned = ((total_rows - rows_pruned) / total_rows * 100.0) if total_rows > 0 else 0.0
@@ -137,9 +135,19 @@ Engine: DuckDB OLAP (Direct S3 / MinIO Parquet Hive Partition Reader)
 {query_pruned.strip()}
 ```
 
+Execution Plan (Pruned):
+```
+{explain_pruned_str}
+```
+
 ### 2. Full Scan Query:
 ```sql
 {query_full.strip()}
+```
+
+Execution Plan (Full Scan):
+```
+{explain_full_str}
 ```
 """
     with open(results_path, "w", encoding="utf-8") as f:

@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
@@ -101,7 +100,7 @@ def validate_raw_dataframe(
                 )
 
     combined_bad = (
-        pd.concat(bad_rows_list, ignore_index=True).drop_duplicates(subset=["txn_id"])
+        pd.concat(bad_rows_list, ignore_index=True)
         if bad_rows_list
         else pd.DataFrame()
     )

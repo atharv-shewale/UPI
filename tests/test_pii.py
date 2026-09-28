@@ -1,6 +1,5 @@
 import os
 import re
-import pytest
 from src.utils.db import get_oltp_connection
 from src.utils.s3 import read_parquet_s3
 

@@ -1,5 +1,3 @@
--- Query 2: Top 3 Merchants per Category by Revenue Using DENSE_RANK() Window Function
-
 WITH category_merchant_revenue AS (
     SELECT
         dt,
@@ -27,4 +25,4 @@ SELECT
     total_revenue_inr
 FROM category_merchant_revenue
 WHERE rank_in_category <= 3
-ORDER BY merchant_category ASC, rank_in_category ASC;
+ORDER BY merchant_category ASC, rank_in_category ASC

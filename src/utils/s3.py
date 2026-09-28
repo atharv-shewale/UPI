@@ -9,7 +9,9 @@ import pyarrow.parquet as pq
 
 def get_s3_client():
     endpoint_url = os.getenv("MINIO_ENDPOINT", "http://minio:9000")
-    # For host execution outside Docker, fall back to MINIO_EXTERNAL_ENDPOINT if MINIO_ENDPOINT is unreachable
+    if "minio:" in endpoint_url and os.getenv("RUNNING_ON_HOST"):
+        endpoint_url = os.getenv("MINIO_EXTERNAL_ENDPOINT", "http://localhost:9000")
+
     aws_access_key = os.getenv("AWS_ACCESS_KEY_ID", "minioadmin")
     aws_secret_key = os.getenv("AWS_SECRET_ACCESS_KEY", "minioadmin")
     region = os.getenv("AWS_DEFAULT_REGION", "us-east-1")
@@ -39,10 +41,23 @@ def ensure_buckets(buckets: Optional[List[str]] = None):
 def upload_parquet(df: pd.DataFrame, bucket: str, key: str):
     """
     Writes a pandas DataFrame to S3 as Parquet.
+    Coerces datetime timestamps to microseconds ('us') for Apache Spark compatibility.
     """
-    table = pa.Table.from_pandas(df)
+    clean_df = df.copy()
+    for col in clean_df.columns:
+        if pd.api.types.is_datetime64_any_dtype(clean_df[col]):
+            # Cast nanoseconds to microseconds with UTC timezone
+            clean_df[col] = pd.to_datetime(clean_df[col], utc=True).astype("datetime64[us, UTC]")
+
+    table = pa.Table.from_pandas(clean_df)
     buf = io.BytesIO()
-    pq.write_table(table, buf, compression="snappy")
+    pq.write_table(
+        table,
+        buf,
+        compression="snappy",
+        coerce_timestamps="us",
+        allow_truncated_timestamps=True,
+    )
     buf.seek(0)
     s3 = get_s3_client()
     s3.put_object(Bucket=bucket, Key=key, Body=buf.getvalue())

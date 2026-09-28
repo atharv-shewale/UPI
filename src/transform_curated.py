@@ -1,9 +1,7 @@
 import argparse
 import os
-import sys
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
-from pyspark.sql.types import DoubleType, StringType
 from src.utils.logger import get_logger
 from src.utils.spark import get_spark_session
 

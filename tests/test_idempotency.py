@@ -1,7 +1,5 @@
 import hashlib
 import os
-import pytest
-import pandas as pd
 from src.extract import extract_to_raw
 from src.dq_raw import run_dq_raw_checks
 from src.transform_curated import build_curated_lakehouse

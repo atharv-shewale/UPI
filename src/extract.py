@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 from datetime import datetime, timedelta, timezone
 import pandas as pd
 from src.utils.db import get_oltp_connection

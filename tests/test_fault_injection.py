@@ -8,13 +8,13 @@ from src.utils.s3 import read_parquet_s3, upload_parquet
 def test_fault_injection_quarantine_routing():
     """
     Fault-Injection Test:
-    Injects null keys and duplicate records into test partition dt=9999-12-31.
+    Injects null keys and duplicate records into test partition dt=2099-12-30.
     Asserts:
     1. run_dq_raw_checks raises DataQualityError.
-    2. Faulty rows are routed to s3://quarantine/transactions/dt=9999-12-31/.
+    2. Faulty rows are routed to s3://quarantine/transactions/dt=2099-12-30/.
     3. Quarantined records contain valid audit metadata and quarantine_reason.
     """
-    test_dt = "9999-12-31"
+    test_dt = "2099-12-30"
     raw_bucket = os.getenv("S3_BUCKET_RAW", "raw")
     quarantine_bucket = os.getenv("S3_BUCKET_QUARANTINE", "quarantine")
 
@@ -28,14 +28,14 @@ def test_fault_injection_quarantine_routing():
         "status": ["SUCCESS", "SUCCESS", "SUCCESS"],
         "payment_method": ["UPI", "UPI", "UPI"],
         "created_at": [
-            datetime(9999, 12, 31, 10, 0, 0, tzinfo=timezone.utc),
-            datetime(9999, 12, 31, 11, 0, 0, tzinfo=timezone.utc),
-            datetime(9999, 12, 31, 12, 0, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 10, 0, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 11, 0, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 12, 0, 0, tzinfo=timezone.utc),
         ],
         "updated_at": [
-            datetime(9999, 12, 31, 10, 1, 0, tzinfo=timezone.utc),
-            datetime(9999, 12, 31, 11, 1, 0, tzinfo=timezone.utc),
-            datetime(9999, 12, 31, 12, 1, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 10, 1, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 11, 1, 0, tzinfo=timezone.utc),
+            datetime(2099, 12, 30, 12, 1, 0, tzinfo=timezone.utc),
         ],
     })
 
@@ -47,8 +47,8 @@ def test_fault_injection_quarantine_routing():
     with pytest.raises(DataQualityError) as exc_info:
         run_dq_raw_checks(
             dt=test_dt,
-            start_time="9999-12-31T00:00:00+00:00",
-            end_time="10000-01-01T00:00:00+00:00",
+            start_time="2099-12-30T00:00:00+00:00",
+            end_time="2099-12-31T00:00:00+00:00",
             dag_id="test_fault_dag",
             task_id="test_dq_raw",
         )

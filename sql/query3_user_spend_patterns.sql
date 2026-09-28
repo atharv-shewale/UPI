@@ -1,5 +1,3 @@
--- Query 3: User Spend Patterns: 7-Day Rolling Spend, Running Cumulative Spend & DoD Growth
-
 WITH daily_spend AS (
     SELECT
         user_id,
@@ -31,4 +29,4 @@ SELECT
     ), 0.0), 2) AS dod_spend_growth
 FROM daily_spend
 ORDER BY user_id ASC, dt ASC
-LIMIT 50;
+LIMIT 50

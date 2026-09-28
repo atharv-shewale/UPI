@@ -1,21 +1,6 @@
 import hashlib
-import pytest
-import pandas as pd
-from pyspark.sql import SparkSession, Window
+from pyspark.sql import Window
 from pyspark.sql import functions as F
-
-@pytest.fixture(scope="session")
-def spark():
-    session = (
-        SparkSession.builder
-        .master("local[2]")
-        .appName("TestCuratedTransforms")
-        .config("spark.ui.enabled", "false")
-        .config("spark.sql.shuffle.partitions", "2")
-        .getOrCreate()
-    )
-    yield session
-    session.stop()
 
 def test_fact_transform_pii_masking_and_hashing(spark):
     users_data = [
@@ -111,7 +96,6 @@ def test_merchant_summary_and_window_functions(spark):
     )
 
     rows = {r["merchant_id"]: r for r in summary.collect()}
-    # BigBasket: 3 txns, 2 success, 1 fail -> 66.67% success rate, 800 total amount
     assert rows["m1"]["total_txns"] == 3
     assert rows["m1"]["successful_txns"] == 2
     assert rows["m1"]["success_rate"] == 0.6667
@@ -121,5 +105,5 @@ def test_merchant_summary_and_window_functions(spark):
     cat_window = Window.partitionBy("merchant_category").orderBy(F.col("total_amount").desc())
     ranked = summary.withColumn("rank", F.rank().over(cat_window))
     ranked_rows = {r["merchant_id"]: r["rank"] for r in ranked.collect()}
-    assert ranked_rows["m2"] == 1  # Zepto total_amount=1200
-    assert ranked_rows["m1"] == 2  # BigBasket total_amount=800
+    assert ranked_rows["m2"] == 1
+    assert ranked_rows["m1"] == 2

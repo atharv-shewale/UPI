@@ -1,12 +1,10 @@
--- Query 4: Merchant Failure Rates Analysis by Category & Payment Method
-
 SELECT
     merchant_category,
     payment_method,
     COUNT(txn_id) AS total_attempts,
     COUNT(CASE WHEN status = 'FAILED' THEN 1 END) AS failed_attempts,
     ROUND(
-        COUNT(CASE WHEN status = 'FAILED' THEN 1.0 END) / COUNT(txn_id) * 100,
+        CAST(COUNT(CASE WHEN status = 'FAILED' THEN 1 END) AS DOUBLE) / CAST(COUNT(txn_id) AS DOUBLE) * 100.0,
         2
     ) AS failure_rate_pct,
     ROUND(
@@ -16,4 +14,4 @@ SELECT
 FROM fact_transactions
 WHERE dt = '2026-09-01'
 GROUP BY merchant_category, payment_method
-ORDER BY failure_rate_pct DESC, total_attempts DESC;
+ORDER BY failure_rate_pct DESC, total_attempts DESC

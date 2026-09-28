@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 import duckdb
 from trino.dbapi import connect as trino_connect
 from src.utils.logger import get_logger

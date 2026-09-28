@@ -1,6 +1,3 @@
--- Query 1: Daily UPI KPIs with Partition Pruning
--- Cost Awareness: By specifying 'WHERE dt = :target_date', query engine skips scanning all other date directories.
-
 SELECT
     dt,
     COUNT(txn_id) AS total_txns,
@@ -11,4 +8,4 @@ SELECT
     ROUND(AVG(CASE WHEN status = 'SUCCESS' THEN amount END), 2) AS avg_ticket_size_inr
 FROM fact_transactions
 WHERE dt = '2026-09-01'
-GROUP BY dt;
+GROUP BY dt

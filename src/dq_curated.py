@@ -1,8 +1,6 @@
 import argparse
 import os
-import sys
 from typing import Any, Dict, List
-import pandas as pd
 from src.utils.logger import get_logger
 from src.utils.s3 import read_parquet_s3
 

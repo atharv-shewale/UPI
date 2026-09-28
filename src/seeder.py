@@ -1,10 +1,7 @@
-import io
 import os
 import random
-import sys
 from datetime import datetime, timedelta, timezone
 from faker import Faker
-import psycopg2
 from psycopg2.extras import execute_values
 from src.utils.db import get_oltp_connection
 from src.utils.logger import get_logger

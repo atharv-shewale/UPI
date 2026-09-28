@@ -1,5 +1,4 @@
 import os
-import pytest
 from src.extract import extract_to_raw
 from src.dq_raw import run_dq_raw_checks
 from src.transform_curated import build_curated_lakehouse
@@ -20,7 +19,7 @@ def test_backfill_consecutive_partitions():
     partition_counts = {}
 
     for dt in dates:
-        ext_res = extract_to_raw(dt)
+        extract_to_raw(dt)
         run_dq_raw_checks(dt)
         build_curated_lakehouse(dt)
         cur_res = run_dq_curated_checks(dt)
