@@ -91,28 +91,36 @@ To comply with data privacy regulations (e.g. DPDP Act, GDPR), no raw Personally
 - Python 3.11+
 - RAM: Minimum 8 GB available
 
-### 5-Step Rapid Execution
+### Quick Start
 
 ```bash
-# 1. Bring up the stack
+# 1. Create local configuration (only needed once)
+cp .env.example .env
+# Generate a Fernet key and set it, along with a strong Airflow admin password, in .env:
+python -c "import base64,secrets;print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+
+# 2. Bring up the stack
 docker compose up -d
 
-# 2. Seed the OLTP database (50k users, 500 merchants, 500k txns)
+# 3. Seed the OLTP database (50k users, 500 merchants, 500k txns)
 docker compose exec airflow-scheduler python src/seeder.py
 
-# 3. Trigger and run the Airflow DAG
+# 4. Trigger and run the Airflow DAG
 docker compose exec airflow-scheduler airflow dags trigger upi_daily_lakehouse
 
-# 4. Execute the test suite
+# 5. Execute the test suite
 docker compose exec airflow-scheduler pytest tests/ -v
 
-# 5. Run the partition pruning benchmark
+# 6. Run the partition pruning benchmark
 docker compose exec airflow-scheduler python benchmarks/partition_pruning.py
 ```
 
 ### Windows PowerShell Equivalents
 If running natively or using PowerShell commands:
 ```powershell
+# Before starting for the first time, copy .env.example to .env, generate a
+# Fernet key with the Python command above, and set it plus a strong admin
+# password in .env.
 .\scripts\run.ps1 up
 .\scripts\run.ps1 seed
 .\scripts\run.ps1 run-dag
