@@ -177,3 +177,5 @@ If running natively or using PowerShell commands:
 1. **Spark Execution Mode:** Runs in PySpark `local[*]` mode within the Airflow container rather than a distributed multi-node Spark standalone cluster to conserve host memory on an 8GB laptop.
 2. **Metadata DB:** Hive connector uses Trino's file-based metastore instead of a full standalone Apache Hive Metastore service.
 3. **Synthetic Latency:** Transactions in the synthetic generator are simulated across a fixed 30-day window rather than real-time event streaming via Kafka/Debezium CDC.
+#   U P I  
+ 
